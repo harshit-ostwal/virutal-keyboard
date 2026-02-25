@@ -20,10 +20,12 @@ function createKeyboard() {
   let audioNumber = 28;
 
   for (let o = 0; o < octaves; o++) {
-    notes.forEach((note, index) => {
+    notes.forEach((note) => {
+      const audio = new Audio(`./assets/${audioNumber}.mp3`);
+      audio.preload = "auto";
       keyboardData.push({
         key: `${note}${o}`,
-        audio: new Audio(`./assets/${audioNumber}.mp3`),
+        audio: audio,
       });
       audioNumber++;
     });
@@ -58,7 +60,7 @@ function createKeys() {
       whiteLabel.textContent = whiteNote;
       whiteLabel.classList.add("key-label");
 
-      whiteKey.dataset.audio = keyboardData[dataIndex].audio.src;
+      whiteKey.dataset.audioIndex = dataIndex; // Use index to reference preloaded audio
       dataIndex++;
 
       whiteKey.appendChild(whiteLabel);
@@ -69,11 +71,10 @@ function createKeys() {
         blackKey.classList.add("key-sharp");
 
         const blackLabel = document.createElement("h4");
-        blackLabel.textContent = blackMap[whiteNote];
-        blackLabel.classList.add("key-label");
         blackLabel.textContent = whiteNote + "#";
+        blackLabel.classList.add("key-label");
 
-        blackKey.dataset.audio = keyboardData[dataIndex].audio.src;
+        blackKey.dataset.audioIndex = dataIndex; // Use index to reference preloaded audio
         dataIndex++;
 
         blackKey.appendChild(blackLabel);
@@ -86,9 +87,10 @@ function createKeys() {
 }
 
 keyboard.addEventListener("click", function (e) {
-  if (!e.target.dataset.audio) return;
+  if (!e.target.dataset.audioIndex) return;
 
-  const sound = new Audio(e.target.dataset.audio);
+  const audioIndex = parseInt(e.target.dataset.audioIndex, 10);
+  const sound = keyboardData[audioIndex].audio;
   sound.currentTime = 0;
   sound.play();
 });
